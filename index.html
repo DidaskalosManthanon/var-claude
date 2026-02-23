@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variables Aléatoires — Première</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,400&family=Fragment+Mono&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<style>
+:root {
+  --bg:    #13111a;
+  --bg2:   #1c1927;
+  --bg3:   #262336;
+  --ink:   #ede9f8;
+  --ink2:  #9d95c0;
+  --ink3:  #5c5480;
+  --violet:#a78bfa;
+  --pink:  #f472b6;
+  --amber: #fbbf24;
+  --teal:  #34d399;
+  --sky:   #38bdf8;
+  --red:   #f87171;
+  --border:rgba(167,139,250,0.18);
+  --card:  rgba(28,25,39,0.9);
+  --glow:  0 0 24px rgba(167,139,250,0.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.72;
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 20% 10%,rgba(167,139,250,0.05) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%,rgba(244,114,182,0.04) 0%,transparent 60%);
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:3rem 2rem;position:relative;overflow:hidden;
+}
+#heroBg{position:absolute;inset:0;z-index:0;pointer-events:none;}
+.hero-badge{
+  font-family:'Fragment Mono',monospace;font-size:.68rem;
+  letter-spacing:.22em;text-transform:uppercase;
+  color:var(--violet);background:rgba(167,139,250,.08);
+  border:1px solid rgba(167,139,250,.22);
+  padding:.28rem 1.1rem;border-radius:99px;
+  margin-bottom:1.8rem;position:relative;z-index:1;
+  animation:fadeUp .7s ease both;
+}
+.hero h1{
+  font-family:'Fraunces',serif;font-weight:700;
+  font-size:clamp(2.8rem,8vw,6rem);line-height:1.05;
+  color:var(--ink);position:relative;z-index:1;
+  animation:fadeUp .7s .08s ease both;
+}
+.hero h1 em{font-style:italic;color:var(--violet);}
+.hero-sub{
+  font-size:.95rem;color:var(--ink2);max-width:500px;
+  margin:1.1rem auto 2.8rem;font-weight:300;
+  position:relative;z-index:1;
+  animation:fadeUp .7s .16s ease both;
+}
+.hero-nav{
+  display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;
+  position:relative;z-index:1;animation:fadeUp .7s .24s ease both;
+}
+.hero-nav a{
+  font-family:'Fragment Mono',monospace;font-size:.68rem;
+  color:var(--ink2);text-decoration:none;
+  border:1px solid var(--border);padding:.35rem .9rem;
+  border-radius:99px;background:rgba(28,25,39,.6);transition:all .18s;
+}
+.hero-nav a:hover{border-color:var(--violet);color:var(--violet);}
+
+/* SECTIONS */
+section{max-width:940px;margin:0 auto;padding:5rem 1.8rem;border-top:1px solid var(--border);}
+.section-tag{font-family:'Fragment Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-bottom:.7rem;}
+.section-tag span{color:var(--violet);}
+h2{font-family:'Fraunces',serif;font-size:clamp(1.7rem,4vw,2.6rem);font-weight:600;margin-bottom:1.4rem;line-height:1.1;}
+h3{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;color:var(--amber);margin:1.8rem 0 .65rem;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);padding:1.4rem 1.6rem;margin:.9rem 0;box-shadow:var(--glow);border-radius:8px;}
+.card.violet{border-left:3px solid var(--violet);}
+.card.pink  {border-left:3px solid var(--pink);}
+.card.amber {border-left:3px solid var(--amber);}
+.card.teal  {border-left:3px solid var(--teal);}
+.card.sky   {border-left:3px solid var(--sky);}
+.card.red   {border-left:3px solid var(--red);}
+
+.formula-box{
+  background:rgba(10,8,20,.6);border:1px solid var(--border);
+  border-radius:6px;padding:.9rem 1.4rem;margin:.7rem 0;
+  text-align:center;overflow-x:auto;font-size:1.02rem;
+}
+.proof-toggle{
+  cursor:pointer;font-family:'Fragment Mono',monospace;font-size:.7rem;
+  color:var(--pink);border:1px solid rgba(244,114,182,.25);
+  background:rgba(244,114,182,.04);padding:.3rem .85rem;border-radius:99px;
+  margin-top:.6rem;display:inline-flex;align-items:center;gap:.3rem;transition:all .18s;
+}
+.proof-toggle:hover{background:rgba(244,114,182,.1);}
+.proof-content{
+  display:none;margin-top:.8rem;padding:1rem 1.2rem;
+  background:rgba(244,114,182,.03);border:1px solid rgba(244,114,182,.15);
+  border-radius:6px;font-size:.9rem;line-height:1.9;
+}
+.proof-content.open{display:block;animation:fadeIn .25s ease;}
+
+/* TOOLS */
+.tool-panel{background:var(--card);border:1px solid var(--border);padding:1.4rem 1.6rem;margin:1.3rem 0;box-shadow:var(--glow);border-radius:8px;}
+.tool-title{font-family:'Fragment Mono',monospace;font-size:.68rem;color:var(--violet);text-transform:uppercase;letter-spacing:.14em;margin-bottom:1rem;display:flex;align-items:center;gap:.45rem;}
+.tool-title::before{content:'';width:5px;height:5px;background:var(--violet);border-radius:50%;flex-shrink:0;}
+label{font-size:.84rem;color:var(--ink2);display:block;margin-bottom:.22rem;}
+input[type=range]{width:100%;accent-color:var(--violet);margin:.2rem 0;}
+input[type=number]{background:rgba(10,8,20,.7);border:1px solid var(--border);color:var(--ink);padding:.38rem .7rem;font-family:'Fragment Mono',monospace;font-size:.88rem;width:90px;border-radius:4px;outline:none;}
+input[type=number]:focus{border-color:var(--violet);}
+.val-display{font-family:'Fragment Mono',monospace;font-size:.88rem;color:var(--violet);}
+canvas{width:100%;display:block;background:rgba(10,8,20,.6);border:1px solid var(--border);border-radius:6px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;}
+@media(max-width:620px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+/* DISTRIBUTION TABLE */
+.dist-table{width:100%;border-collapse:collapse;font-family:'Fragment Mono',monospace;font-size:.82rem;margin:.8rem 0;overflow-x:auto;display:block;}
+.dist-table th,.dist-table td{border:1px solid var(--border);padding:.5rem .8rem;text-align:center;}
+.dist-table th{background:rgba(167,139,250,.1);color:var(--violet);}
+.dist-table td{background:rgba(10,8,20,.5);}
+.dist-table td.val{color:var(--amber);}
+.dist-table td.prob{color:var(--sky);}
+.dist-table td.sum{color:var(--teal);}
+
+/* PYTHON BLOCKS */
+.py-block{background:var(--card);border:1px solid var(--border);border-radius:8px;margin:1.2rem 0;overflow:hidden;box-shadow:var(--glow);}
+.py-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.65rem 1rem;background:rgba(167,139,250,.07);
+  border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.5rem;
+}
+.py-title{font-family:'Fragment Mono',monospace;font-size:.72rem;color:var(--violet);letter-spacing:.08em;}
+.py-actions{display:flex;gap:.4rem;}
+.py-btn{
+  font-family:'Fragment Mono',monospace;font-size:.68rem;
+  padding:.3rem .75rem;border:1px solid var(--border);
+  border-radius:99px;cursor:pointer;transition:all .16s;
+  background:rgba(10,8,20,.5);color:var(--ink2);
+  display:inline-flex;align-items:center;gap:.3rem;
+}
+.py-btn.run{border-color:rgba(52,211,153,.4);color:var(--teal);}
+.py-btn.run:hover{background:rgba(52,211,153,.08);}
+.py-btn.dl {border-color:rgba(56,189,248,.4);color:var(--sky);}
+.py-btn.dl:hover{background:rgba(56,189,248,.08);}
+.py-btn.clear{border-color:rgba(248,113,113,.3);color:var(--red);}
+.py-btn.clear:hover{background:rgba(248,113,113,.06);}
+.py-editor{
+  font-family:'Fragment Mono',monospace;font-size:.82rem;
+  background:rgba(10,8,20,.7);color:#c9d1d9;
+  border:none;outline:none;width:100%;padding:1.1rem;
+  min-height:200px;resize:vertical;line-height:1.6;
+  tab-size:4; -moz-tab-size:4;
+}
+.py-output{
+  font-family:'Fragment Mono',monospace;font-size:.78rem;
+  background:rgba(10,8,20,.9);color:var(--teal);
+  padding:.9rem 1.1rem;min-height:2.5rem;max-height:280px;
+  overflow-y:auto;border-top:1px solid var(--border);
+  white-space:pre;line-height:1.7;
+}
+.py-output.err{color:var(--red);}
+.py-status{font-family:'Fragment Mono',monospace;font-size:.7rem;padding:.3rem 1rem;color:var(--ink3);background:rgba(10,8,20,.4);border-top:1px solid var(--border);}
+
+/* PYODIDE LOADING */
+.pyodide-banner{
+  font-family:'Fragment Mono',monospace;font-size:.75rem;
+  background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.2);
+  color:var(--violet);padding:.6rem 1.1rem;border-radius:6px;
+  margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;
+}
+.spin{display:inline-block;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* QCM */
+.qcm-question-text{font-size:.97rem;margin-bottom:1rem;padding:.9rem 1.1rem;background:rgba(10,8,20,.5);border-left:2px solid var(--violet);border-radius:4px;}
+.qcm-options{display:grid;gap:.4rem;}
+.qcm-btn{background:rgba(10,8,20,.5);border:1px solid var(--border);color:var(--ink);padding:.55rem .9rem;cursor:pointer;text-align:left;font-size:.88rem;font-family:'Nunito',sans-serif;transition:all .16s;border-radius:6px;}
+.qcm-btn:hover{border-color:var(--violet);color:var(--violet);}
+.qcm-btn.correct{border-color:var(--teal);color:var(--teal);background:rgba(52,211,153,.07);}
+.qcm-btn.wrong{border-color:var(--red);color:var(--red);background:rgba(248,113,113,.06);}
+.qcm-feedback{margin-top:.65rem;font-size:.83rem;padding:.6rem .85rem;border-radius:4px;}
+.qcm-feedback.ok{background:rgba(52,211,153,.06);color:var(--teal);border:1px solid rgba(52,211,153,.2);}
+.qcm-feedback.ko{background:rgba(248,113,113,.06);color:var(--red);border:1px solid rgba(248,113,113,.2);}
+.qcm-controls{display:flex;gap:.5rem;align-items:center;margin-bottom:.9rem;flex-wrap:wrap;}
+.score-badge{font-family:'Fragment Mono',monospace;font-size:.72rem;color:var(--amber);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);padding:.26rem .7rem;border-radius:99px;}
+.timer-wrap{display:flex;align-items:center;gap:.35rem;}
+.timer-display{font-family:'Fragment Mono',monospace;font-size:.72rem;color:var(--ink2);min-width:50px;}
+.qcm-nav{display:flex;gap:.5rem;margin-top:.85rem;flex-wrap:wrap;align-items:center;}
+.btn{font-family:'Fragment Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;padding:.42rem 1rem;border:none;cursor:pointer;transition:all .16s;border-radius:99px;display:inline-flex;align-items:center;gap:.3rem;}
+.btn-primary{background:var(--violet);color:var(--bg);font-weight:600;}
+.btn-primary:hover{background:#c4b5fd;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--ink2);}
+.btn-ghost:hover{border-color:var(--violet);color:var(--violet);}
+.btn-icon{background:transparent;border:1px solid var(--border);color:var(--ink2);padding:.42rem .65rem;font-size:.8rem;}
+.btn-icon:hover{border-color:var(--violet);color:var(--violet);}
+.btn-icon.active{border-color:var(--violet);color:var(--violet);background:rgba(167,139,250,.07);}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-top:1.1rem;}
+.contact-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.1rem;text-align:center;text-decoration:none;color:var(--ink);transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:.4rem;}
+.contact-card:hover{border-color:var(--violet);transform:translateY(-2px);box-shadow:0 4px 20px rgba(167,139,250,.12);}
+.contact-card .icon{font-size:1.3rem;}
+.contact-card .label{font-size:.68rem;font-family:'Fragment Mono',monospace;color:var(--ink3);}
+.contact-card .title{font-size:.85rem;font-weight:600;}
+
+.footer-text{text-align:center;font-size:.68rem;color:var(--ink3);padding:2rem 1rem;border-top:1px solid var(--border);font-family:'Fragment Mono',monospace;letter-spacing:.08em;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* result box */
+.res{font-family:'Fragment Mono',monospace;font-size:.82rem;padding:.8rem 1rem;border-radius:6px;margin-top:.7rem;line-height:1.9;}
+.res.violet{color:var(--violet);background:rgba(167,139,250,.05);border:1px solid rgba(167,139,250,.2);}
+.res.amber {color:var(--amber); background:rgba(251,191,36,.05); border:1px solid rgba(251,191,36,.2);}
+.res.teal  {color:var(--teal);  background:rgba(52,211,153,.05);  border:1px solid rgba(52,211,153,.2);}
+.res.sky   {color:var(--sky);   background:rgba(56,189,248,.05);  border:1px solid rgba(56,189,248,.2);}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <canvas id="heroBg"></canvas>
+  <div class="hero-badge">Première · Mathématiques · Probabilités</div>
+  <h1>Variables<br><em>aléatoires</em></h1>
+  <p class="hero-sub">Loi, espérance, variance, écart type — programme officiel 2021</p>
+  <nav class="hero-nav">
+    <a href="#def">01 Définitions</a>
+    <a href="#loi">02 Loi de probabilité</a>
+    <a href="#esperance">03 Espérance</a>
+    <a href="#variance">04 Variance & Écart type</a>
+    <a href="#jeu">05 Jeu équitable</a>
+    <a href="#algorithmes">06 Algorithmes Python</a>
+    <a href="#simulation">07 Simulation</a>
+    <a href="#approfondissement">08 Approfondissements</a>
+    <a href="#qcm">09 QCM</a>
+    <a href="#contact">10 Contact</a>
+  </nav>
+</div>
+
+<!-- 01 DÉFINITIONS -->
+<section id="def">
+  <div class="section-tag"><span>01</span> — Définitions</div>
+  <h2>Variable aléatoire réelle</h2>
+
+  <div class="card violet">
+    <h3 style="margin-top:0;color:var(--violet)">Définition formelle</h3>
+    <p>Une <strong>variable aléatoire réelle</strong> \(X\) est une fonction définie sur un univers fini \(\Omega\) et à valeurs dans \(\mathbb{R}\) :</p>
+    <div class="formula-box">\[X : \Omega \longrightarrow \mathbb{R}, \quad \omega \mapsto X(\omega)\]</div>
+    <p style="font-size:.88rem;color:var(--ink2)">Elle modélise un résultat numérique qui dépend du hasard : gain d'un jeu, nombre de succès, valeur d'un dé…</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card amber">
+      <h3 style="margin-top:0;color:var(--amber)">Notations</h3>
+      <div style="font-family:'Fragment Mono',monospace;font-size:.85rem;line-height:2.3;">
+        <div>\(\{X = a\}\) : événement "X prend la valeur a"</div>
+        <div>\(\{X \leq a\}\) : événement "X est inférieure à a"</div>
+        <div>\(P(X = a)\) : probabilité de cet événement</div>
+        <div>\(P(X \leq a)\) : probabilité cumulée</div>
+      </div>
+    </div>
+    <div class="card teal">
+      <h3 style="margin-top:0;color:var(--teal)">Exemple — Lancer d'un dé</h3>
+      <p style="font-size:.88rem">\(\Omega = \{1,2,3,4,5,6\}\). On définit :</p>
+      <ul style="font-size:.86rem;padding-left:1.2rem;line-height:2;">
+        <li>\(X(\omega) = \omega\) (valeur du dé)</li>
+        <li>\(P(X = 3) = \frac{1}{6}\)</li>
+        <li>\(P(X \leq 4) = \frac{4}{6} = \frac{2}{3}\)</li>
+        <li>\(P(X \geq 5) = \frac{2}{6} = \frac{1}{3}\)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tool-panel">
+    <div class="tool-title">Outil — Interprétation des événements</div>
+    <p style="font-size:.86rem;color:var(--ink2);margin-bottom:.8rem">Explorez un exemple concret : gain d'un jeu de pile ou face avec mise.</p>
+    <label>Gain si Pile (\(G_P\)) : <span class="val-display" id="gpVal">3</span> €</label>
+    <input type="range" id="gpSlider" min="-5" max="10" value="3" oninput="updatePF()">
+    <label style="margin-top:.6rem">Gain si Face (\(G_F\)) : <span class="val-display" id="gfVal">-2</span> €</label>
+    <input type="range" id="gfSlider" min="-5" max="10" value="-2" oninput="updatePF()">
+    <div class="res violet" id="pfResult"></div>
+  </div>
+</section>
+
+<!-- 02 LOI DE PROBABILITÉ -->
+<section id="loi">
+  <div class="section-tag"><span>02</span> — Loi de probabilité</div>
+  <h2>Loi d'une variable aléatoire</h2>
+
+  <div class="card violet">
+    <h3 style="margin-top:0;color:var(--violet)">Définition</h3>
+    <p>La <strong>loi de probabilité</strong> de \(X\) est la donnée, pour chaque valeur \(x_i\) prise par \(X\), de la probabilité \(p_i = P(X = x_i)\).</p>
+    <div class="formula-box">\[\sum_{i} p_i = \sum_i P(X = x_i) = 1\]</div>
+    <p style="font-size:.86rem;color:var(--ink2)">On la représente souvent par un <strong>tableau de distribution</strong>.</p>
+  </div>
+
+  <div class="tool-panel">
+    <div class="tool-title">Outil — Constructeur de loi de probabilité</div>
+    <p style="font-size:.84rem;color:var(--ink2);margin-bottom:.8rem">Exemple : lancer d'un dé à 6 faces. Modifiez les probabilités (somme doit valoir 1).</p>
+    <div style="overflow-x:auto;">
+      <table class="dist-table" id="loiTable">
+        <thead><tr id="loiHead"></tr></thead>
+        <tbody><tr id="loiProbs"></tr><tr id="loiCumul"></tr></tbody>
+      </table>
+    </div>
+    <div id="loiSliders" style="display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:.8rem;"></div>
+    <div class="res amber" id="loiResult"></div>
+    <canvas id="loiCanvas" height="220" style="margin-top:.9rem;"></canvas>
+  </div>
+</section>
+
+<!-- 03 ESPÉRANCE -->
+<section id="esperance">
+  <div class="section-tag"><span>03</span> — Espérance</div>
+  <h2>Espérance d'une variable aléatoire</h2>
+
+  <div class="card violet">
+    <h3 style="margin-top:0;color:var(--violet)">Définition</h3>
+    <p>L'<strong>espérance</strong> de \(X\), notée \(E(X)\), est la valeur moyenne que prend \(X\) sur un grand nombre de répétitions :</p>
+    <div class="formula-box">\[E(X) = \sum_i x_i \cdot p_i = x_1 p_1 + x_2 p_2 + \cdots + x_n p_n\]</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card amber">
+      <h3 style="margin-top:0;color:var(--amber)">Propriétés de linéarité</h3>
+      <div class="formula-box" style="font-size:.9rem;text-align:left;">
+        \(E(aX + b) = aE(X) + b\)<br>
+        \(E(X + Y) = E(X) + E(Y)\)
+      </div>
+    </div>
+    <div class="card teal">
+      <h3 style="margin-top:0;color:var(--teal)">Interprétation</h3>
+      <p style="font-size:.87rem">L'espérance est le <strong>centre de gravité</strong> de la loi : si on répète l'expérience un grand nombre de fois, la moyenne des valeurs obtenues tend vers \(E(X)\) (loi des grands nombres).</p>
+    </div>
+  </div>
+
+  <div class="tool-panel">
+    <div class="tool-title">Outil — Calcul d'espérance interactif</div>
+    <p style="font-size:.84rem;color:var(--ink2);margin-bottom:.8rem">Utilisez le même tableau que la section précédente. L'espérance est calculée en temps réel.</p>
+    <div class="res violet" id="espResult"></div>
+    <canvas id="espCanvas" height="220" style="margin-top:.9rem;"></canvas>
+  </div>
+</section>
+
+<!-- 04 VARIANCE & ÉCART TYPE -->
+<section id="variance">
+  <div class="section-tag"><span>04</span> — Variance & Écart type</div>
+  <h2>Variance et écart type</h2>
+
+  <div class="card pink">
+    <h3 style="margin-top:0;color:var(--pink)">Définitions</h3>
+    <div class="formula-box" style="text-align:left;padding:1rem 1.4rem;">
+      \(\text{Variance} : V(X) = E\!\left[(X - E(X))^2\right] = \displaystyle\sum_i (x_i - E(X))^2 \cdot p_i\)
+      <br><br>
+      \(\text{Écart type} : \sigma(X) = \sqrt{V(X)}\)
+    </div>
+  </div>
+
+  <div class="card amber">
+    <h3 style="margin-top:0;color:var(--amber)">Formule de König-Huygens</h3>
+    <div class="formula-box">\[V(X) = E(X^2) - \left[E(X)\right]^2\]</div>
+    <p style="font-size:.86rem;color:var(--ink2)">Souvent plus rapide à calculer que la définition. On calcule \(E(X^2) = \sum_i x_i^2 \cdot p_i\) puis on soustrait \([E(X)]^2\).</p>
+    <button class="proof-toggle" onclick="toggleProof('proof-kh')">▶ Démonstration de König-Huygens</button>
+    <div class="proof-content" id="proof-kh">
+      <p>\(V(X) = E[(X-\mu)^2]\) avec \(\mu = E(X)\).</p>
+      <p>\(= E[X^2 - 2\mu X + \mu^2]\)</p>
+      <p>\(= E(X^2) - 2\mu \cdot E(X) + \mu^2\) (linéarité de \(E\))</p>
+      <p>\(= E(X^2) - 2\mu^2 + \mu^2 = E(X^2) - \mu^2 = E(X^2) - [E(X)]^2\) \(\blacksquare\)</p>
+    </div>
+  </div>
+
+  <div class="card teal">
+    <h3 style="margin-top:0;color:var(--teal)">Propriétés</h3>
+    <div class="formula-box" style="text-align:left;">
+      \(V(aX+b) = a^2 V(X)\) &nbsp;&nbsp; \(\sigma(aX+b) = |a|\,\sigma(X)\)<br>
+      \(V(X) \geq 0\) &nbsp;&nbsp; et &nbsp;&nbsp; \(V(X) = 0 \Leftrightarrow X \text{ est constante}\)
+    </div>
+  </div>
+
+  <div class="tool-panel">
+    <div class="tool-title">Outil — Variance et écart type</div>
+    <div class="res sky" id="varResult"></div>
+    <canvas id="varCanvas" height="240" style="margin-top:.9rem;"></canvas>
+  </div>
+</section>
+
+<!-- 05 JEU ÉQUITABLE -->
+<section id="jeu">
+  <div class="section-tag"><span>05</span> — Jeu équitable</div>
+  <h2>Jeu équitable & espérance</h2>
+
+  <div class="card violet">
+    <h3 style="margin-top:0;color:var(--violet)">Définition</h3>
+    <p>Un jeu est dit <strong>équitable</strong> si l'espérance du gain est nulle : \(E(X) = 0\). Cela signifie qu'en moyenne, le joueur ne gagne ni ne perd.</p>
+    <div class="formula-box">\[\text{Jeu équitable} \iff E(X) = 0\]</div>
+  </div>
+
+  <div class="tool-panel">
+    <div class="tool-title">Outil — Simulateur de jeu : dé pipé</div>
+    <p style="font-size:.84rem;color:var(--ink2);margin-bottom:.8rem">Un joueur paye une mise <em>m</em> pour jouer. Il gagne le montant affiché sur le dé.</p>
+    <div class="grid-2">
+      <div>
+        <label>Mise initiale \(m\) : <span class="val-display" id="miseVal">3</span> €</label>
+        <input type="range" id="miseSlider" min="0" max="10" step="0.5" value="3" oninput="updateJeu()">
+      </div>
+      <div>
+        <label>Faces : 1, 2, 3, 4, 5, 6 (dé équilibré)</label>
+        <p style="font-size:.82rem;color:var(--ink3);margin-top:.3rem">Gain net = valeur − mise</p>
+      </div>
+    </div>
+    <div class="res amber" id="jeuResult"></div>
+    <p style="font-family:'Fragment Mono',monospace;font-size:.75rem;color:var(--ink3);margin-top:.5rem" id="jeuEqui"></p>
+  </div>
+
+  <div class="tool-panel">
+    <div class="tool-title">Outil — Jeu personnalisé (trouver la mise équitable)</div>
+    <p style="font-size:.84rem;color:var(--ink2);margin-bottom:.8rem">Lancez une pièce : Pile → gain \(a\), Face → gain \(b\). Trouvez la mise équitable.</p>
+    <div class="grid-2">
+      <div>
+        <label>Gain si Pile \(a\) : <span class="val-display" id="jeuAVal">5</span> €</label>
+        <input type="range" id="jeuASlider" min="0" max="20" value="5" oninput="updateJeu2()">
+      </div>
+      <div>
+        <label>Gain si Face \(b\) : <span class="val-display" id="jeuBVal">-3</span> €</label>
+        <input type="range" id="jeuBSlider" min="-10" max="10" value="-3" oninput="updateJeu2()">
+      </div>
+    </div>
+    <div class="res teal" id="jeu2Result"></div>
+  </div>
+</section>
+
+<!-- 06 ALGORITHMES PYTHON -->
+<section id="algorithmes">
+  <div class="section-tag"><span>06</span> — Algorithmes Python</div>
+  <h2>Algorithmes Python</h2>
+
+  <div class="pyodide-banner" id="pyBanner">
+    <span class="spin">⟳</span> Chargement de Python (Pyodide)…
+  </div>
+
+  <!-- Algo 1 : Espérance, variance, écart type -->
+  <div class="py-block">
+    <div class="py-header">
+      <span class="py-title">Python — Espérance, variance, écart type d'une VA</span>
+      <div class="py-actions">
+        <button class="py-btn run" onclick="runPy('py1')">▶ Exécuter</button>
+        <button class="py-btn dl"  onclick="dlPy('py1','esperance_va.py')">⬇ .py</button>
+        <button class="py-btn clear" onclick="clearOut('py1')">✕</button>
+      </div>
+    </div>
+    <textarea class="py-editor" id="py1-code" spellcheck="false">import math
+
+# Loi de probabilité : valeurs et probabilités associées
+valeurs = [1, 2, 3, 4, 5, 6]   # faces du dé
+probs   = [1/6, 1/6, 1/6, 1/6, 1/6, 1/6]
+
+def esperance(valeurs, probs):
+    return sum(x * p for x, p in zip(valeurs, probs))
+
+def esperance_X2(valeurs, probs):
+    return sum(x**2 * p for x, p in zip(valeurs, probs))
+
+def variance(valeurs, probs):
+    mu = esperance(valeurs, probs)
+    # Formule de König-Huygens : V(X) = E(X²) - [E(X)]²
+    return esperance_X2(valeurs, probs) - mu**2
+
+def ecart_type(valeurs, probs):
+    return math.sqrt(variance(valeurs, probs))
+
+# Vérification : somme des probs
+print(f"Somme des probs : {sum(probs):.4f}")
+print(f"E(X)  = {esperance(valeurs, probs):.4f}")
+print(f"V(X)  = {variance(valeurs, probs):.4f}")
+print(f"σ(X)  = {ecart_type(valeurs, probs):.4f}")
+print()
+
+# Test avec une autre loi (pièce biaisée)
+print("--- Pièce biaisée ---")
+v2 = [0, 1]
+p2 = [0.4, 0.6]
+print(f"E(X)  = {esperance(v2, p2):.4f}")
+print(f"V(X)  = {variance(v2, p2):.4f}")
+print(f"σ(X)  = {ecart_type(v2, p2):.4f}")</textarea>
+    <div class="py-output" id="py1-out">Cliquez sur ▶ Exécuter pour lancer le code.</div>
+    <div class="py-status" id="py1-status">Prêt</div>
+  </div>
+
+  <!-- Algo 2 : Fréquence des lettres -->
+  <div class="py-block">
+    <div class="py-header">
+      <span class="py-title">Python — Fréquence d'apparition des lettres</span>
+      <div class="py-actions">
+        <button class="py-btn run" onclick="runPy('py2')">▶ Exécuter</button>
+        <button class="py-btn dl"  onclick="dlPy('py2','frequence_lettres.py')">⬇ .py</button>
+        <button class="py-btn clear" onclick="clearOut('py2')">✕</button>
+      </div>
+    </div>
+    <textarea class="py-editor" id="py2-code" spellcheck="false">import string
+
+def frequences_lettres(texte, langue="inconnu"):
+    """Calcule la fréquence de chaque lettre (a-z) dans un texte."""
+    texte = texte.lower()
+    lettres = [c for c in texte if c in string.ascii_lowercase]
+    total = len(lettres)
+    if total == 0:
+        print("Aucune lettre trouvée.")
+        return
+    freq = {}
+    for l in string.ascii_lowercase:
+        n = lettres.count(l)
+        freq[l] = n / total
+    print(f"Texte ({langue}) — {total} lettres analysées")
+    print("-" * 50)
+    # Tri par fréquence décroissante
+    tri = sorted(freq.items(), key=lambda x: -x[1])
+    for l, f in tri[:10]:
+        bar = "█" * int(f * 100)
+        print(f"  {l} : {f*100:5.2f}%  {bar}")
+    print("  ... (10 premières)")
+    return freq
+
+# Texte en français
+fr = "Les mathématiques sont une science fondamentale qui développe la rigueur et la précision du raisonnement"
+frequences_lettres(fr, "français")
+print()
+
+# Texte en anglais
+en = "Mathematics is a fundamental science that develops rigor and precision in reasoning and problem solving"
+frequences_lettres(en, "english")</textarea>
+    <div class="py-output" id="py2-out">Cliquez sur ▶ Exécuter pour lancer le code.</div>
+    <div class="py-status" id="py2-status">Prêt</div>
+  </div>
+</section>
+
+<!-- 07 SIMULATION -->
+<section id="simulation">
+  <div class="section-tag"><span>07</span> — Simulation & Expérimentation</div>
+  <h2>Simulation d'échantillons</h2>
+
+  <div class="card sky">
+    <h3 style="margin-top:0;color:var(--sky)">Principe</h3>
+    <p>En simulant un grand nombre d'expériences, la <strong>moyenne de l'échantillon</strong> \(\bar{x}\) tend vers l'espérance \(E(X) = \mu\). On étudie la distance \(|\bar{x} - \mu|\).</p>
+    <div class="formula-box">\[P\!\left(|\bar{x} - \mu| \leq \frac{2\sigma}{\sqrt{n}}\right) \approx 0{,}95\]</div>
+    <p style="font-size:.86rem;color:var(--ink2)">Environ 95 % des moyennes d'échantillons de taille \(n\) tombent dans l'intervalle \(\left[\mu - \dfrac{2\sigma}{\sqrt{n}};\; \mu + \dfrac{2\sigma}{\sqrt{n}}\right]\).</p>
+  </div>
+
+  <!-- Algo 3 : Simulation avec Python -->
+  <div class="py-block">
+    <div class="py-header">
+      <span class="py-title">Python — Simulation d'échantillons et estimation de μ</span>
+      <div class="py-actions">
+        <button class="py-btn run" onclick="runPy('py3')">▶ Exécuter</button>
+        <button class="py-btn dl"  onclick="dlPy('py3','simulation_va.py')">⬇ .py</button>
+        <button class="py-btn clear" onclick="clearOut('py3')">✕</button>
+      </div>
+    </div>
+    <textarea class="py-editor" id="py3-code" spellcheck="false">import random
+import math
+
+# Variable aléatoire : dé équilibré à 6 faces
+valeurs = [1, 2, 3, 4, 5, 6]
+probs   = [1/6] * 6
+
+# Paramètres théoriques
+mu    = sum(x * p for x, p in zip(valeurs, probs))
+mu2   = sum(x**2 * p for x, p in zip(valeurs, probs))
+sigma = math.sqrt(mu2 - mu**2)
+print(f"Paramètres théoriques : μ = {mu:.4f}, σ = {sigma:.4f}")
+print()
+
+def tirer_va(valeurs, probs):
+    """Simule un tirage selon la loi donnée."""
+    r = random.random()
+    cumul = 0
+    for v, p in zip(valeurs, probs):
+        cumul += p
+        if r < cumul:
+            return v
+    return valeurs[-1]
+
+def moyenne_echantillon(n, valeurs, probs):
+    """Renvoie la moyenne d'un échantillon de taille n."""
+    return sum(tirer_va(valeurs, probs) for _ in range(n)) / n
+
+# Étude de la convergence selon n
+print(f"{'n':>7}  {'Moyenne':>10}  {'|m-μ|':>10}  {'2σ/√n':>10}  {'Dans intervalle ?':>18}")
+print("-" * 65)
+for n in [5, 10, 50, 100, 500, 1000, 5000]:
+    m = moyenne_echantillon(n, valeurs, probs)
+    ecart = abs(m - mu)
+    seuil = 2 * sigma / math.sqrt(n)
+    dans = "✓" if ecart <= seuil else "✗"
+    print(f"{n:>7}  {m:>10.4f}  {ecart:>10.4f}  {seuil:>10.4f}  {dans:>18}")</textarea>
+    <div class="py-output" id="py3-out">Cliquez sur ▶ Exécuter pour lancer le code.</div>
+    <div class="py-status" id="py3-status">Prêt</div>
+  </div>
+
+  <!-- Algo 4 : N échantillons -->
+  <div class="py-block">
+    <div class="py-header">
+      <span class="py-title">Python — N échantillons : proportion dans [μ − 2σ/√n ; μ + 2σ/√n]</span>
+      <div class="py-actions">
+        <button class="py-btn run" onclick="runPy('py4')">▶ Exécuter</button>
+        <button class="py-btn dl"  onclick="dlPy('py4','proportion_intervalle.py')">⬇ .py</button>
+        <button class="py-btn clear" onclick="clearOut('py4')">✕</button>
+      </div>
+    </div>
+    <textarea class="py-editor" id="py4-code" spellcheck="false">import random
+import math
+
+valeurs = [1, 2, 3, 4, 5, 6]
+probs   = [1/6] * 6
+
+mu    = sum(x * p for x, p in zip(valeurs, probs))
+mu2   = sum(x**2 * p for x, p in zip(valeurs, probs))
+sigma = math.sqrt(mu2 - mu**2)
+
+def tirer_va(valeurs, probs):
+    r = random.random(); cumul = 0
+    for v, p in zip(valeurs, probs):
+        cumul += p
+        if r < cumul: return v
+    return valeurs[-1]
+
+def simuler_N_echantillons(N, n, valeurs, probs, mu, sigma):
+    """Simule N échantillons de taille n et calcule la proportion
+    des moyennes dans [μ - 2σ/√n ; μ + 2σ/√n]."""
+    seuil = 2 * sigma / math.sqrt(n)
+    dans = 0
+    for _ in range(N):
+        m = sum(tirer_va(valeurs, probs) for _ in range(n)) / n
+        if abs(m - mu) <= seuil:
+            dans += 1
+    return dans / N
+
+print(f"μ = {mu:.4f},  σ = {sigma:.4f}")
+print()
+print(f"{'n':>6}  {'N':>6}  {'2σ/√n':>8}  {'Proportion':>12}  {'Théorie':>10}")
+print("-" * 50)
+for n in [10, 30, 100]:
+    for N in [200, 1000]:
+        prop = simuler_N_echantillons(N, n, valeurs, probs, mu, sigma)
+        seuil = 2 * sigma / math.sqrt(n)
+        print(f"{n:>6}  {N:>6}  {seuil:>8.4f}  {prop*100:>11.1f}%  {'≈ 95%':>10}")</textarea>
+    <div class="py-output" id="py4-out">Cliquez sur ▶ Exécuter pour lancer le code.</div>
+    <div class="py-status" id="py4-status">Prêt</div>
+  </div>
+
+  <!-- Visualisation simulation JS -->
+  <div class="tool-panel">
+    <div class="tool-title">Visualisation — Convergence de la moyenne vers μ</div>
+    <div class="grid-2">
+      <div>
+        <label>Taille d'échantillon \(n\) : <span class="val-display" id="simNVal">50</span></label>
+        <input type="range" id="simN" min="5" max="500" step="5" value="50" oninput="runSim()">
+      </div>
+      <div>
+        <label>Nombre d'échantillons \(N\) : <span class="val-display" id="simBigNVal">100</span></label>
+        <input type="range" id="simBigN" min="20" max="500" step="10" value="100" oninput="runSim()">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin:.6rem 0" onclick="runSim()">↻ Relancer la simulation</button>
+    <canvas id="simCanvas" height="260" style="margin-top:.5rem;"></canvas>
+    <div class="res sky" id="simResult" style="margin-top:.5rem;"></div>
+  </div>
+</section>
+
+<!-- 08 APPROFONDISSEMENTS -->
+<section id="approfondissement">
+  <div class="section-tag"><span>08</span> — Approfondissements</div>
+  <h2>Approfondissements</h2>
+
+  <div class="card amber">
+    <h3 style="margin-top:0;color:var(--amber)">Fonction \(x \mapsto E\!\left[(X-x)^2\right]\)</h3>
+    <p>On étudie \(g(x) = E[(X-x)^2] = \displaystyle\sum_i (x_i - x)^2 p_i\).</p>
+    <div class="formula-box">\[g(x) = V(X) + (E(X) - x)^2\]</div>
+    <p style="font-size:.86rem;color:var(--ink2)">C'est un trinôme du second degré en \(x\), de coefficient directeur positif, donc minimisé en \(x = E(X)\).</p>
+    <button class="proof-toggle" onclick="toggleProof('proof-gx')">▶ Démonstration</button>
+    <div class="proof-content" id="proof-gx">
+      <p>\(g(x) = E[(X-x)^2] = E[X^2 - 2xX + x^2]\)</p>
+      <p>\(= E(X^2) - 2x\,E(X) + x^2\)</p>
+      <p>Notons \(\mu = E(X)\) :</p>
+      <p>\(g(x) = x^2 - 2\mu x + E(X^2) = (x-\mu)^2 + E(X^2) - \mu^2 = (x-\mu)^2 + V(X)\)</p>
+      <p>Le minimum est atteint en \(x = \mu = E(X)\), et vaut \(V(X)\). \(\blacksquare\)</p>
+    </div>
+  </div>
+
+  <div class="tool-panel">
+    <div class="tool-title">Visualisation — \(g(x) = E[(X-x)^2]\) est minimal en \(x = E(X)\)</div>
+    <canvas id="gxCanvas" height="280" style="margin-top:.5rem;cursor:crosshair;"></canvas>
+    <p style="font-family:'Fragment Mono',monospace;font-size:.76rem;color:var(--ink3);margin-top:.4rem" id="gxInfo"></p>
+  </div>
+</section>
+
+<!-- 09 QCM -->
+<section id="qcm">
+  <div class="section-tag"><span>09</span> — S'entraîner</div>
+  <h2>QCM interactif</h2>
+  <div class="tool-panel">
+    <div class="qcm-controls">
+      <span class="score-badge" id="qScore">Score : 0 / 0</span>
+      <div class="timer-wrap">
+        <span class="timer-display" id="qTimer">00:00</span>
+        <button class="btn btn-icon" id="qPauseBtn" onclick="qTogglePause()">⏸</button>
+        <button class="btn btn-icon" id="qHideBtn"  onclick="qToggleTimer()">👁</button>
+      </div>
+    </div>
+    <div class="qcm-question-text" id="qQ">Chargement…</div>
+    <div class="qcm-options" id="qOpts"></div>
+    <div id="qFb"></div>
+    <div class="qcm-nav">
+      <button class="btn btn-primary" id="qNext" onclick="qNext()" style="display:none">Suivant →</button>
+      <button class="btn btn-ghost" onclick="qReset()">↻ Nouveau QCM</button>
+    </div>
+  </div>
+</section>
+
+<!-- 10 CONTACT -->
+<section id="contact">
+  <div class="section-tag"><span>10</span> — Contact & Ressources</div>
+  <h2>Prendre rendez-vous</h2>
+  <div class="contact-grid">
+    <a class="contact-card" href="https://forms.gle/JEVVRr9GfTMru5mM8" target="_blank"><div class="icon">📋</div><div class="label">Formulaire</div><div class="title">Google Forms</div></a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/30min" target="_blank"><div class="icon">🎓</div><div class="label">Élèves — 30 min</div><div class="title">Calendly</div></a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank"><div class="icon">👨‍🏫</div><div class="label">Profs — 45 min</div><div class="title">Calendly</div></a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank"><div class="icon">👨‍👩‍👧</div><div class="label">Parents — 15 min</div><div class="title">Calendly</div></a>
+  </div>
+</section>
+
+<div class="footer-text">Variables aléatoires · Première · Programme officiel 2021 · Éduscol</div>
+
+<script>
+// ═══════════════════════════════════════════
+// HERO BG
+// ═══════════════════════════════════════════
+(function(){
+  const c=document.getElementById('heroBg'),ctx=c.getContext('2d');
+  let W,H,t=0,pts=[];
+  function resize(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;pts=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,v:[0,1,2,3,4,5][Math.floor(Math.random()*6)],r:Math.random()*3+1,speed:Math.random()*.4+.1}));}
+  resize(); window.addEventListener('resize',resize);
+  const cols=['rgba(167,139,250,.35)','rgba(244,114,182,.25)','rgba(251,191,36,.25)','rgba(52,211,153,.2)','rgba(56,189,248,.2)','rgba(248,113,113,.2)'];
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,2*Math.PI);
+      ctx.fillStyle=cols[p.v]; ctx.fill();
+      p.y-=p.speed; if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}
+    });
+    t+=.01; requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function toggleProof(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('open');
+  const btn=el.previousElementSibling;
+  btn.textContent=(el.classList.contains('open')?'▼ ':'▶ ')+btn.textContent.slice(2);
+  if(el.classList.contains('open')) MathJax.typesetPromise([el]);
+}
+function fmt(n,d=4){return typeof n==='number'?n.toFixed(d):n;}
+
+// loi globale partagée entre sections 2,3,4
+let LOI = {vals:[1,2,3,4,5,6], probs:[1/6,1/6,1/6,1/6,1/6,1/6]};
+
+function E(vals,probs){return vals.reduce((s,x,i)=>s+x*probs[i],0);}
+function E2(vals,probs){return vals.reduce((s,x,i)=>s+x*x*probs[i],0);}
+function V(vals,probs){const m=E(vals,probs);return E2(vals,probs)-m*m;}
+function SD(vals,probs){return Math.sqrt(Math.max(0,V(vals,probs)));}
+
+// ═══════════════════════════════════════════
+// 01 PILE OU FACE
+// ═══════════════════════════════════════════
+function updatePF(){
+  const gp=+document.getElementById('gpSlider').value;
+  const gf=+document.getElementById('gfSlider').value;
+  document.getElementById('gpVal').textContent=gp;
+  document.getElementById('gfVal').textContent=gf;
+  const esp=0.5*gp+0.5*gf;
+  document.getElementById('pfResult').innerHTML=
+    `X prend les valeurs ${gp}€ (Pile) et ${gf}€ (Face), chacune avec prob 1/2.\n`+
+    `E(X) = 0.5 × ${gp} + 0.5 × ${gf} = ${esp.toFixed(2)} €\n`+
+    `{X = ${gp}} = {Pile},  P(X = ${gp}) = 0.5\n`+
+    `{X ≤ ${Math.min(gp,gf)}} = Ω si ${gp}≠${gf}, P(X ≤ ${Math.min(gp,gf)}) = 0.5`;
+}
+window.addEventListener('load',updatePF);
+
+// ═══════════════════════════════════════════
+// 02/03/04 LOI INTERACTIVE
+// ═══════════════════════════════════════════
+function buildLoiTable(){
+  const {vals,probs}=LOI;
+  const head=document.getElementById('loiHead');
+  const probsRow=document.getElementById('loiProbs');
+  const cumulRow=document.getElementById('loiCumul');
+  const sliders=document.getElementById('loiSliders');
+  head.innerHTML='<th>\\(x_i\\)</th>'+vals.map(v=>`<th>${v}</th>`).join('')+'<th>Σ</th>';
+  probsRow.innerHTML='<td style="color:var(--ink2);font-size:.78rem">\\(p_i\\)</td>'+
+    probs.map((p,i)=>`<td class="prob" id="loiP${i}">${p.toFixed(3)}</td>`).join('')+
+    '<td class="sum" id="loiSum"></td>';
+  cumulRow.innerHTML='<td style="color:var(--ink2);font-size:.78rem">\\(F(x_i)\\)</td>'+
+    vals.map((_,i)=>`<td id="loiC${i}"></td>`).join('')+'<td></td>';
+  sliders.innerHTML=vals.map((v,i)=>
+    `<div style="text-align:center;font-size:.76rem">
+      <div style="color:var(--ink2);margin-bottom:.2rem">${v}</div>
+      <input type="range" style="width:100%;writing-mode:auto" min="0" max="100" value="${Math.round(probs[i]*100)}" 
+        oninput="updateLoiSlider(${i},this.value)">
+      <div class="val-display" id="loiSVal${i}">${Math.round(probs[i]*100)}%</div>
+    </div>`).join('');
+  MathJax.typesetPromise([document.getElementById('loiTable')]);
+  refreshLoi();
+}
+
+function updateLoiSlider(idx,val){
+  LOI.probs[idx]=+val/100;
+  refreshLoi();
+}
+
+function refreshLoi(){
+  const {vals,probs}=LOI;
+  const total=probs.reduce((s,p)=>s+p,0);
+  vals.forEach((_,i)=>{
+    document.getElementById(`loiP${i}`).textContent=probs[i].toFixed(3);
+    if(document.getElementById(`loiSVal${i}`)) document.getElementById(`loiSVal${i}`).textContent=Math.round(probs[i]*100)+'%';
+    const cumul=probs.slice(0,i+1).reduce((s,p)=>s+p,0)/total;
+    const el=document.getElementById(`loiC${i}`);
+    if(el) el.textContent=(total>0?(cumul).toFixed(3):'—');
+  });
+  const sumEl=document.getElementById('loiSum');
+  if(sumEl){sumEl.textContent=total.toFixed(3);sumEl.style.color=Math.abs(total-1)<.01?'var(--teal)':'var(--red)';}
+  const normProbs=probs.map(p=>p/total);
+  document.getElementById('loiResult').textContent=
+    total<.001?'Probas toutes nulles.':
+    `Somme = ${total.toFixed(4)}${Math.abs(total-1)<.001?' ✓':' ⚠ (doit valoir 1)'}\nE(X) = ${fmt(E(vals,normProbs))}  |  V(X) = ${fmt(V(vals,normProbs))}  |  σ(X) = ${fmt(SD(vals,normProbs))}`;
+  drawLoiBar(vals,normProbs);
+  updateEsp(vals,normProbs);
+  updateVar(vals,normProbs);
+}
+
+function drawLoiBar(vals,probs){
+  drawBar('loiCanvas',vals,probs,'var(--violet)','Loi de probabilité');
+  drawBar('espCanvas',vals,probs,'var(--amber)','Loi de probabilité + E(X)',E(vals,probs));
+}
+function drawBar(id,vals,probs,col,title,esp){
+  const canvas=document.getElementById(id); if(!canvas)return;
+  const W=canvas.offsetWidth,H=220; canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const pL=45,pR=15,pT=30,pB=40;
+  const n=vals.length, bW=(W-pL-pR)/n*.65, gap=(W-pL-pR)/n;
+  ctx.fillStyle='rgba(10,8,20,.6)'; ctx.fillRect(0,0,W,H);
+  const maxP=Math.max(...probs,.01);
+  function toY(p){return pT+(1-p/maxP)*(H-pT-pB);}
+  // grid
+  ctx.strokeStyle='rgba(167,139,250,.1)'; ctx.lineWidth=.7;
+  [.25,.5,.75,1].forEach(f=>{const yy=toY(maxP*f);ctx.beginPath();ctx.moveTo(pL,yy);ctx.lineTo(W-pR,yy);ctx.stroke();});
+  // bars
+  vals.forEach((v,i)=>{
+    const x=pL+i*gap+(gap-bW)/2;
+    const y=toY(probs[i]), h=H-pB-y;
+    ctx.fillStyle=col; ctx.globalAlpha=.75; ctx.fillRect(x,y,bW,h); ctx.globalAlpha=1;
+    ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.strokeRect(x,y,bW,h);
+    ctx.font="11px 'Fragment Mono'"; ctx.fillStyle='var(--ink2)'; ctx.textAlign='center';
+    ctx.fillText(v,x+bW/2,H-pB+14);
+    ctx.fillStyle=col; ctx.fillText((probs[i]*100).toFixed(1)+'%',x+bW/2,y-4);
+  });
+  // espérance
+  if(esp!==undefined){
+    const ex=pL+(esp-vals[0])/(vals[vals.length-1]-vals[0]+1e-9)*(W-pL-pR)*(1-(1/(n)));
+    // simple vertical line at E(X)
+    const exX=pL+vals.findIndex((_,i)=>true)*0; // compute properly
+    // map esp to pixel
+    const espPx=pL+(vals.length>1?(esp-vals[0])/(vals[vals.length-1]-vals[0])*(W-pL-pR):0);
+    ctx.beginPath(); ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2; ctx.setLineDash([5,4]);
+    ctx.moveTo(Math.max(pL,Math.min(W-pR,espPx)),pT); ctx.lineTo(Math.max(pL,Math.min(W-pR,espPx)),H-pB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font="11px 'Fragment Mono'"; ctx.fillStyle='#fbbf24'; ctx.textAlign='left';
+    ctx.fillText(`E(X)=${esp.toFixed(2)}`,Math.max(pL,Math.min(W-pR-60,espPx))+4,pT+14);
+  }
+  ctx.font="11px 'Fragment Mono'"; ctx.fillStyle='rgba(167,139,250,.7)'; ctx.textAlign='left';
+  ctx.fillText(title,pL,20);
+}
+
+function updateEsp(vals,probs){
+  const mu=E(vals,probs), v=V(vals,probs), sd=SD(vals,probs);
+  document.getElementById('espResult').textContent=
+    `E(X) = Σ xᵢpᵢ = ${fmt(mu)}\nVérification : E(X²) = ${fmt(E2(vals,probs))}  |  [E(X)]² = ${fmt(mu*mu)}\nV(X) = E(X²) - [E(X)]² = ${fmt(v)}  |  σ(X) = ${fmt(sd)}`;
+  drawBar('espCanvas',vals,probs,'var(--amber)','E(X) sur la loi',mu);
+}
+
+function updateVar(vals,probs){
+  const mu=E(vals,probs), v=V(vals,probs), sd=SD(vals,probs);
+  document.getElementById('varResult').textContent=
+    `Formule directe : V(X) = Σ(xᵢ−μ)²pᵢ = ${fmt(v)}\nKönig-Huygens  : V(X) = E(X²)−[E(X)]² = ${fmt(E2(vals,probs))}−${fmt(mu*mu)} = ${fmt(v)}\nÉcart type     : σ(X) = √V(X) = ${fmt(sd)}`;
+  drawVarChart(vals,probs,mu);
+}
+
+function drawVarChart(vals,probs,mu){
+  const canvas=document.getElementById('varCanvas'); if(!canvas)return;
+  const W=canvas.offsetWidth,H=240; canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const pL=45,pR=15,pT=30,pB=40;
+  ctx.fillStyle='rgba(10,8,20,.6)'; ctx.fillRect(0,0,W,H);
+  const n=vals.length, gap=(W-pL-pR)/n, bW=gap*.55;
+  const devs=vals.map((x,i)=>Math.pow(x-mu,2)*probs[i]);
+  const maxD=Math.max(...devs,.001);
+  function toY(d){return pT+(1-d/maxD)*(H-pT-pB);}
+  ctx.strokeStyle='rgba(167,139,250,.1)'; ctx.lineWidth=.7;
+  [.5,1].forEach(f=>{const yy=toY(maxD*f);ctx.beginPath();ctx.moveTo(pL,yy);ctx.lineTo(W-pR,yy);ctx.stroke();});
+  devs.forEach((d,i)=>{
+    const x=pL+i*gap+(gap-bW)/2, y=toY(d), h=H-pB-y;
+    ctx.fillStyle='rgba(56,189,248,.5)'; ctx.fillRect(x,y,bW,h);
+    ctx.strokeStyle='var(--sky)'; ctx.lineWidth=1.5; ctx.strokeRect(x,y,bW,h);
+    ctx.font="10px 'Fragment Mono'"; ctx.fillStyle='var(--ink2)'; ctx.textAlign='center';
+    ctx.fillText(vals[i],x+bW/2,H-pB+14);
+    ctx.fillStyle='var(--sky)'; ctx.fillText(d.toFixed(3),x+bW/2,y-3);
+  });
+  ctx.font="11px 'Fragment Mono'"; ctx.fillStyle='rgba(56,189,248,.7)'; ctx.textAlign='left';
+  ctx.fillText('(xᵢ−μ)²·pᵢ — contribution à V(X)',pL,20);
+}
+
+window.addEventListener('load',()=>{ buildLoiTable(); refreshLoi(); drawGx(); });
+window.addEventListener('resize',()=>{ refreshLoi(); drawGx(); runSim(); });
+
+// ═══════════════════════════════════════════
+// 05 JEU ÉQUITABLE
+// ═══════════════════════════════════════════
+function updateJeu(){
+  const m=+document.getElementById('miseSlider').value;
+  document.getElementById('miseVal').textContent=m.toFixed(1);
+  const vals=[1,2,3,4,5,6].map(v=>v-m), probs=[1/6,1/6,1/6,1/6,1/6,1/6];
+  const esp=E(vals,probs);
+  document.getElementById('jeuResult').textContent=
+    `Gain net = valeur − mise = valeur − ${m.toFixed(1)}\nValeurs de X : ${vals.map(v=>v.toFixed(1)).join(', ')}\nE(X) = ${esp.toFixed(4)} €`;
+  document.getElementById('jeuEqui').textContent=
+    Math.abs(esp)<.001?'✓ Le jeu est équitable !':`⚠ Mise équitable = 3.5 € (moyenne du dé = 3.5)`;
+}
+function updateJeu2(){
+  const a=+document.getElementById('jeuASlider').value;
+  const b=+document.getElementById('jeuBSlider').value;
+  document.getElementById('jeuAVal').textContent=a;
+  document.getElementById('jeuBVal').textContent=b;
+  const esp=.5*a+.5*b;
+  document.getElementById('jeu2Result').textContent=
+    `E(X) = 0.5 × ${a} + 0.5 × ${b} = ${esp.toFixed(2)} €\n`+
+    (Math.abs(esp)<.001?'✓ Ce jeu est équitable (E(X)=0).':`Pour un jeu équitable, il faudrait b = −${a} (soit gain Pile = ${a} et gain Face = −${a}).`);
+}
+window.addEventListener('load',()=>{updateJeu();updateJeu2();});
+
+// ═══════════════════════════════════════════
+// 07 SIMULATION JS
+// ═══════════════════════════════════════════
+function tirageVA(vals,probs){
+  let r=Math.random(),c=0;
+  for(let i=0;i<vals.length;i++){c+=probs[i];if(r<c)return vals[i];}
+  return vals[vals.length-1];
+}
+function runSim(){
+  const n=+document.getElementById('simN').value;
+  const N=+document.getElementById('simBigN').value;
+  document.getElementById('simNVal').textContent=n;
+  document.getElementById('simBigNVal').textContent=N;
+  const {vals,probs}=LOI;
+  const total=probs.reduce((s,p)=>s+p,0);
+  const np=probs.map(p=>p/total);
+  const mu=E(vals,np), sigma=SD(vals,np);
+  const seuil=2*sigma/Math.sqrt(n);
+  const moyennes=Array.from({length:N},()=>{
+    let s=0;for(let i=0;i<n;i++)s+=tirageVA(vals,np);return s/n;
+  });
+  const dans=moyennes.filter(m=>Math.abs(m-mu)<=seuil).length;
+  const prop=dans/N;
+  // Draw
+  const canvas=document.getElementById('simCanvas'); if(!canvas)return;
+  const W=canvas.offsetWidth,H=260; canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const pL=10,pR=10,pT=20,pB=40;
+  ctx.fillStyle='rgba(10,8,20,.6)'; ctx.fillRect(0,0,W,H);
+  const minM=Math.min(...moyennes), maxM=Math.max(...moyennes);
+  const range=maxM-minM||.1;
+  function toX(m){return pL+(m-minM)/range*(W-pL-pR);}
+  // histogram
+  const bins=40, binW=(W-pL-pR)/bins;
+  const counts=new Array(bins).fill(0);
+  moyennes.forEach(m=>{const b=Math.min(bins-1,Math.floor((m-minM)/range*bins));counts[b]++;});
+  const maxC=Math.max(...counts);
+  counts.forEach((c,i)=>{
+    const x=pL+i*binW, bh=(c/maxC)*(H-pT-pB);
+    const m=minM+(i+.5)/bins*range;
+    const inInt=Math.abs(m-mu)<=seuil;
+    ctx.fillStyle=inInt?'rgba(52,211,153,.55)':'rgba(248,113,113,.4)';
+    ctx.fillRect(x,H-pB-bh,binW-.5,bh);
+  });
+  // interval lines
+  [mu-seuil,mu+seuil].forEach(v=>{
+    ctx.beginPath(); ctx.strokeStyle='rgba(52,211,153,.8)'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+    ctx.moveTo(toX(v),pT); ctx.lineTo(toX(v),H-pB); ctx.stroke(); ctx.setLineDash([]);
+  });
+  // mu line
+  ctx.beginPath(); ctx.strokeStyle='#fbbf24'; ctx.lineWidth=2;
+  ctx.moveTo(toX(mu),pT); ctx.lineTo(toX(mu),H-pB); ctx.stroke();
+  ctx.font="11px 'Fragment Mono'"; ctx.fillStyle='#fbbf24'; ctx.textAlign='center';
+  ctx.fillText(`μ=${mu.toFixed(2)}`,toX(mu),pT-4);
+  ctx.fillStyle='rgba(52,211,153,.9)'; ctx.textAlign='left';
+  ctx.fillText(`μ−2σ/√n`,toX(mu-seuil)+3,pT+12);
+  ctx.fillText(`μ+2σ/√n`,toX(mu+seuil)+3,pT+12);
+  // x labels
+  ctx.fillStyle='var(--ink2)'; ctx.font="10px 'Fragment Mono'"; ctx.textAlign='center';
+  [minM,mu,maxM].forEach(v=>ctx.fillText(v.toFixed(2),toX(v),H-pB+14));
+
+  document.getElementById('simResult').textContent=
+    `N=${N} échantillons de taille n=${n}  |  μ=${mu.toFixed(4)}  |  σ=${sigma.toFixed(4)}  |  2σ/√n=${seuil.toFixed(4)}\n`+
+    `Proportion dans [μ±2σ/√n] : ${dans}/${N} = ${(prop*100).toFixed(1)}%  (théorie ≈ 95%)`;
+}
+window.addEventListener('load',runSim);
+
+// ═══════════════════════════════════════════
+// 08 g(x) = E[(X-x)²]
+// ═══════════════════════════════════════════
+function drawGx(){
+  const canvas=document.getElementById('gxCanvas'); if(!canvas)return;
+  const W=canvas.offsetWidth,H=280; canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const {vals,probs}=LOI;
+  const total=probs.reduce((s,p)=>s+p,0);
+  const np=probs.map(p=>p/total);
+  const mu=E(vals,np), v=V(vals,np);
+  const pL=55,pR=20,pT=20,pB=40;
+  const xMin=vals[0]-2, xMax=vals[vals.length-1]+2;
+  const gFn=x=>v+(mu-x)*(mu-x);
+  const yMax=gFn(xMin)*1.1, yMin=0;
+  function toX(v_){return pL+(v_-xMin)/(xMax-xMin)*(W-pL-pR);}
+  function toY(v_){return pT+(1-(v_-yMin)/(yMax-yMin))*(H-pT-pB);}
+  ctx.fillStyle='rgba(10,8,20,.6)'; ctx.fillRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle='rgba(167,139,250,.08)'; ctx.lineWidth=.7;
+  for(let gx=Math.ceil(xMin);gx<=xMax;gx++){ctx.beginPath();ctx.moveTo(toX(gx),pT);ctx.lineTo(toX(gx),H-pB);ctx.stroke();}
+  // axes
+  ctx.strokeStyle='rgba(167,139,250,.3)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pL,toY(0));ctx.lineTo(W-pR,toY(0));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(toX(0),pT);ctx.lineTo(toX(0),H-pB);ctx.stroke();
+  // g(x)
+  ctx.beginPath(); ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2.5;
+  let first=true;
+  for(let px=pL;px<=W-pR;px+=.5){
+    const xv=xMin+(px-pL)/(W-pL-pR)*(xMax-xMin);
+    const yv=gFn(xv);
+    if(yv>yMax||yv<yMin){first=true;continue;}
+    first?ctx.moveTo(px,toY(yv)):ctx.lineTo(px,toY(yv)); first=false;
+  }
+  ctx.stroke();
+  // minimum
+  ctx.beginPath(); ctx.strokeStyle='#fbbf24'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  ctx.moveTo(toX(mu),pT); ctx.lineTo(toX(mu),H-pB); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(toX(mu),toY(v),6,0,2*Math.PI); ctx.fillStyle='#fbbf24'; ctx.fill();
+  ctx.font="11px 'Fragment Mono'"; ctx.fillStyle='#fbbf24'; ctx.textAlign='left';
+  ctx.fillText(`min en x=μ=${mu.toFixed(2)}, g(μ)=V(X)=${v.toFixed(4)}`,toX(mu)+10,toY(v)-6);
+  // labels
+  ctx.fillStyle='rgba(167,139,250,.6)'; ctx.textAlign='center';
+  for(let gx=Math.ceil(xMin);gx<=xMax;gx++) ctx.fillText(gx,toX(gx),H-pB+14);
+  ctx.textAlign='right';
+  ctx.fillText(v.toFixed(2),pL-3,toY(v)+3);
+  ctx.font="11px 'Fragment Mono'"; ctx.fillStyle='rgba(167,139,250,.7)'; ctx.textAlign='left';
+  ctx.fillText('g(x) = E[(X−x)²] = V(X) + (μ−x)²',pL,16);
+  document.getElementById('gxInfo').textContent=`μ = E(X) = ${mu.toFixed(4)}  |  V(X) = ${v.toFixed(4)}  |  min de g = V(X) atteint en x = μ`;
+}
+
+// ═══════════════════════════════════════════
+// PYODIDE
+// ═══════════════════════════════════════════
+let pyodide=null, pyReady=false;
+async function loadPy(){
+  try{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js';
+    document.head.appendChild(s);
+    await new Promise(r=>s.onload=r);
+    pyodide=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.25.1/full/'});
+    pyReady=true;
+    const b=document.getElementById('pyBanner');
+    b.style.color='var(--teal)'; b.style.borderColor='rgba(52,211,153,.25)';
+    b.style.background='rgba(52,211,153,.05)';
+    b.innerHTML='✓ Python (Pyodide) chargé — les scripts sont exécutables dans le navigateur.';
+  }catch(e){
+    const b=document.getElementById('pyBanner');
+    b.style.color='var(--red)'; b.innerHTML='✗ Pyodide non disponible (réseau requis). Téléchargez les scripts .py pour les exécuter localement.';
+  }
+}
+loadPy();
+
+async function runPy(id){
+  const code=document.getElementById(`${id}-code`).value;
+  const out=document.getElementById(`${id}-out`);
+  const status=document.getElementById(`${id}-status`);
+  if(!pyReady){out.textContent='⟳ Python en cours de chargement…'; return;}
+  out.textContent='⟳ Exécution…'; out.className='py-output';
+  status.textContent='En cours…';
+  try{
+    let output='';
+    pyodide.globals.set('__builtin_print',(...args)=>{output+=args.join(' ')+'\n';});
+    await pyodide.runPythonAsync(`
+import sys, io
+_out=io.StringIO()
+sys.stdout=_out
+try:
+${code.split('\n').map(l=>'    '+l).join('\n')}
+except Exception as _e:
+    print(f"Erreur : {_e}")
+finally:
+    sys.stdout=sys.__stdout__
+import js
+js.window._pyout=_out.getvalue()
+`);
+    const res=window._pyout||'(pas de sortie)';
+    out.textContent=res; out.className='py-output';
+    status.textContent=`Exécuté — ${new Date().toLocaleTimeString()}`;
+  }catch(e){
+    out.textContent='Erreur : '+e.message; out.className='py-output err';
+    status.textContent='Erreur';
+  }
+}
+
+function dlPy(id,filename){
+  const code=document.getElementById(`${id}-code`).value;
+  const blob=new Blob([code],{type:'text/x-python'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=filename; a.click();
+}
+function clearOut(id){
+  document.getElementById(`${id}-out`).textContent='';
+  document.getElementById(`${id}-status`).textContent='Prêt';
+}
+
+// Tab key in editors
+document.querySelectorAll('.py-editor').forEach(ta=>{
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      const s=ta.selectionStart,end=ta.selectionEnd;
+      ta.value=ta.value.substring(0,s)+'    '+ta.value.substring(end);
+      ta.selectionStart=ta.selectionEnd=s+4;
+    }
+  });
+});
+
+// ═══════════════════════════════════════════
+// QCM
+// ═══════════════════════════════════════════
+const QS=[
+  {q:"Si \\(X\\) est le gain d'un jeu à lancer de dé équilibré, quelle est \\(P(X=3)\\) ?",
+   opts:["\\(\\frac{1}{3}\\)","\\(\\frac{1}{6}\\)","\\(\\frac{1}{2}\\)","0"],
+   ans:1, expl:"Chaque face a probabilité 1/6, donc P(X=3)=1/6."},
+  {q:"L'espérance d'une VA \\(X\\) telle que \\(P(X=0)=P(X=2)=\\frac{1}{2}\\) vaut :",
+   opts:["0","2","1","\\(\\frac{1}{2}\\)"],
+   ans:2, expl:"E(X)=0×½+2×½=1."},
+  {q:"La variance d'une VA \\(X\\) est toujours :",
+   opts:["Négative","Nulle","Positive ou nulle","Supérieure à 1"],
+   ans:2, expl:"V(X)=E[(X−μ)²]≥0 car c'est une somme de termes positifs."},
+  {q:"La formule de König-Huygens donne :",
+   opts:["\\(V(X)=E(X)^2\\)","\\(V(X)=E(X^2)-[E(X)]^2\\)","\\(V(X)=[E(X)]^2-E(X^2)\\)","\\(V(X)=E(X^2)+[E(X)]^2\\)"],
+   ans:1, expl:"V(X)=E(X²)−[E(X)]², c'est la formule de König-Huygens."},
+  {q:"Un jeu est équitable si :",
+   opts:["E(X)=1","E(X)>0","E(X)=0","V(X)=0"],
+   ans:2, expl:"Un jeu est équitable si et seulement si E(X)=0."},
+  {q:"Si \\(V(X)=4\\), l'écart type \\(\\sigma(X)\\) vaut :",
+   opts:["16","4","2","\\(\\sqrt{2}\\)"],
+   ans:2, expl:"σ(X)=√V(X)=√4=2."},
+  {q:"Pour \\(X\\) avec \\(P(X=1)=0.3\\), \\(P(X=2)=0.5\\), \\(P(X=3)=0.2\\), \\(E(X)\\) vaut :",
+   opts:["2","1.9","2.1","1.8"],
+   ans:1, expl:"E(X)=1×0.3+2×0.5+3×0.2=0.3+1+0.6=1.9."},
+  {q:"La loi de \\(X\\) est bien définie si la somme de ses probabilités vaut :",
+   opts:["0","0.5","1","N (nombre de valeurs)"],
+   ans:2, expl:"La somme de toutes les probabilités doit toujours valoir 1."},
+  {q:"L'événement \\(\\{X \\leq 3\\}\\) désigne :",
+   opts:["X prend la valeur 3","X est inférieure à 3","X prend une valeur ≤ 3","X est supérieure à 3"],
+   ans:2, expl:"{X≤3} est l'ensemble des issues pour lesquelles X prend une valeur ≤ 3."},
+  {q:"\\(E(2X+3)\\) est égal à :",
+   opts:["2E(X)","2E(X)+3","E(2X)+3","E(X)+3"],
+   ans:1, expl:"Par linéarité : E(aX+b)=aE(X)+b, donc E(2X+3)=2E(X)+3."},
+  {q:"La fonction \\(g(x)=E[(X-x)^2]\\) atteint son minimum en :",
+   opts:["x=0","x=V(X)","x=σ(X)","x=E(X)"],
+   ans:3, expl:"g(x)=V(X)+(μ−x)², minimum en x=μ=E(X)."},
+  {q:"Si on répète n fois une expérience, la moyenne observée tend vers :",
+   opts:["0","σ(X)","E(X)","V(X)"],
+   ans:2, expl:"Par la loi des grands nombres, la moyenne d'un grand échantillon tend vers E(X)=μ."},
+];
+
+let qIdx=0,qOrder=[],qSc=0,qTot=0,qDone=false,qSec=0,qInt=null,qPaused=false,qTimerVis=true;
+
+function qReset(){
+  qOrder=[...Array(QS.length).keys()].sort(()=>Math.random()-.5);
+  qIdx=0;qSc=0;qTot=0;qDone=false;qPaused=false;
+  clearInterval(qInt);qSec=0;
+  qInt=setInterval(()=>{if(!qPaused){qSec++;qUpdateTimer();}},1000);
+  document.getElementById('qPauseBtn').textContent='⏸';
+  document.getElementById('qPauseBtn').classList.remove('active');
+  qUpdateTimer();qShow();
+}
+function qUpdateTimer(){
+  const m=Math.floor(qSec/60),s=qSec%60;
+  const txt=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('qTimer').textContent=qTimerVis?txt:'••:••';
+}
+function qTogglePause(){
+  qPaused=!qPaused;
+  document.getElementById('qPauseBtn').textContent=qPaused?'▶':'⏸';
+  document.getElementById('qPauseBtn').classList.toggle('active',qPaused);
+}
+function qToggleTimer(){
+  qTimerVis=!qTimerVis;
+  document.getElementById('qHideBtn').classList.toggle('active',!qTimerVis);
+  qUpdateTimer();
+}
+function qShow(){
+  if(qIdx>=qOrder.length){qEnd();return;}
+  const q=QS[qOrder[qIdx]];qDone=false;
+  document.getElementById('qQ').innerHTML=`<strong>Q${qIdx+1}/${qOrder.length}</strong>&nbsp; ${q.q}`;
+  const opts=document.getElementById('qOpts');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');btn.className='qcm-btn';btn.innerHTML=o;
+    btn.onclick=()=>qAns(i);opts.appendChild(btn);
+  });
+  document.getElementById('qFb').innerHTML='';
+  document.getElementById('qNext').style.display='none';
+  MathJax.typesetPromise([document.getElementById('qQ'),opts]);
+}
+function qAns(choice){
+  if(qDone)return;qDone=true;qTot++;
+  const q=QS[qOrder[qIdx]];
+  document.querySelectorAll('.qcm-btn').forEach((b,i)=>{
+    if(i===q.ans)b.classList.add('correct');
+    else if(i===choice&&choice!==q.ans)b.classList.add('wrong');
+    b.onclick=null;
+  });
+  const ok=choice===q.ans;if(ok)qSc++;
+  const fb=document.getElementById('qFb');
+  fb.className='qcm-feedback '+(ok?'ok':'ko');
+  fb.innerHTML=(ok?'✓ Correct ! ':'✗ Incorrect. ')+q.expl;
+  document.getElementById('qScore').textContent=`Score : ${qSc} / ${qTot}`;
+  document.getElementById('qNext').style.display='inline-flex';
+  MathJax.typesetPromise([fb]);
+}
+function qNext(){qIdx++;if(qIdx>=qOrder.length){qEnd();return;}qShow();}
+function qEnd(){
+  clearInterval(qInt);
+  const pct=Math.round(qSc/qTot*100);
+  document.getElementById('qQ').innerHTML=`🎉 QCM terminé ! Score : <strong>${qSc}/${qTot}</strong> (${pct}%)`;
+  document.getElementById('qOpts').innerHTML='';
+  document.getElementById('qFb').innerHTML='';
+  document.getElementById('qNext').style.display='none';
+}
+qReset();
+</script>
+</body>
+</html>
